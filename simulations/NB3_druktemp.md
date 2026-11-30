@@ -223,8 +223,24 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```python tags=["NB3_tempfun"]
 def temperature(particles) -> float:
     temp = 0.0 
-    ### YOUR CODE HERE ###
+    ###
+    snelheden_deeltjes_kwadraat = []
+    for p in particles:
+        v_kwadraat = (p.v[0]**2 + p.v[1]**2) 
+        snelheden_deeltjes_kwadraat.append(v_kwadraat) 
+        
+    m = particles[0].m # alle deeltjes hebben zelfde massa, daarom neem ik massa van 1e deeltje
+     
+    v_gem = np.mean(snelheden_deeltjes_kwadraat)
+    k = 1.380649e-23 # J/K
+    f = 2 # er zijn 2 vrijdheidsgraden, namelijk x en y
+    temp = (m*v_gem**2)/(k*f) 
+    # opdracht 3:
+    temp *= 1e-20
+    ###
     return temp
+
+print(particles[0].m)
 ```
 
 <!-- #region tags=[] -->
@@ -246,14 +262,21 @@ create_particles(particles)
 for i in range(100):
     take_time_step(particles)
     # vastleggen van temperatuur per tijdstap
-    ### YOUR CODE HERE ###
+    ### 
+    temperatures[i] = temperature(particles) 
+    ###
 
 plt.figure()
-plt.xlabel('Time')
-plt.ylabel('Temperature')
+plt.xlabel('Time (ps)')
+plt.ylabel('Temperature (K)')
 # plotten van tijd tegen temperatuur
-### YOUR CODE HERE ###
+### 
+plt.plot(times, temperatures, 'k.', label = 'temperatuur')
+plt.legend() 
+###
 plt.show()
+
+
 ```
 
 <!-- #region tags=[] -->
@@ -265,6 +288,20 @@ In een vorige module heb je de vermenigvuldigingsfactoren en eenheden bij de con
 - Breid de berekening uit, zodat de eenheden kloppen bij het model dat we probeerden weer te geven.
 ```
 <!-- #endregion -->
+
+```python
+BOX_SIZE_0 = 10              # Hoogte en lengte startvolume (nm)
+N = 40                       # Aantal deeltjes
+V_0 = 1                      # Startsnelheid van deeltjes (nm per ps)
+RADIUS = 0.3                 # Straal van moleculen (nm)
+DT = 0.1 * RADIUS / V_0      # Tijdstap om geen botsing te missen (ps) 
+
+# de massa moet ipv 1 kg, 1x10^-26 kg worden
+# eenheid temperatuur is dan: (10^-26 kg * nm**2 * K)/(ps**2 * J) = (10^-26 kg * nm**2 * K * s**2)/(ps**2 * kg * m**2) = 
+# (10^-26 kg * 10^-18 m**2 * K * s**2)/(10^-24 s**2 * kg * m**2) = (10^-26 * 10^-18* K * )/(10^-24) = 10^-20 K
+# de vermenigingvuldigingsfactor is dus 10^-20. En de temperatuur moet hiermee vermenigvuldigt worden om op een juiste waarde uit te komen.
+# is aangepast in de functie voor de temperatuur in opdracht 1
+```
 
 ## Druk
 
@@ -347,11 +384,17 @@ particles = []
 pressures = np.zeros(100, dtype=float)
 times = np.linspace(1, 100, 100)
 
-### YOUR CODE HERE ###
+###
+create_particles(particles)
+for i in range(100):
+    take_time_step(particles)
+    # vastleggen van de druk per tijdstap
+    pressures[i] = pressure
+###
 
 plt.figure()
-plt.xlabel('Time [step]')
-plt.ylabel('Pressure [a.u.]')
+plt.xlabel('Time [ps]')
+plt.ylabel('Pressure [$kg/s^2$]')
 
 plt.plot(times, pressures, '-r')
 
@@ -376,7 +419,33 @@ Zet je initiële waarden weer terug.
 <!-- #endregion -->
 
 ```python tags=[]
-### YOUR CODE HERE ###
+###
+BOX_SIZE_0 = 10               # Hoogte en lengte startvolume
+N = 40                         # Aantal deeltjes
+V_0 = 1                        # Startsnelheid van deeltjes
+RADIUS = 0.3                   # Straal van moleculen
+DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
+
+particles = []
+pressures = np.zeros(100, dtype=float)
+times = np.linspace(1, 100, 100)
+
+###
+create_particles(particles)
+for i in range(100):
+    take_time_step(particles)
+    # vastleggen van de druk per tijdstap
+    pressures[i] = pressure
+###
+
+plt.figure()
+plt.xlabel('Time [ps]')
+plt.ylabel('Pressure [$kg/s^2$]')
+
+plt.plot(times, pressures, '-r')
+
+plt.show()
+###
 
 ```
 
@@ -425,7 +494,21 @@ times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
 
-### YOUR CODE HERE ###
+###
+for i in range(N_steps):
+    take_time_step(particles)
+    # vastleggen van de druk per tijdstap
+    pressures[i] = pressure
+###
+
+plt.figure()
+plt.xlabel('Time [ps]')
+plt.ylabel('Pressure [$kg/s^2$]')
+
+plt.plot(times, pressures, '-r')
+
+plt.show()
+###
 
 ```
 
@@ -437,7 +520,9 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+### eenheid druk: (10^-26 kg * nm) / (nm * ps^2) = 10^-26kg / 10^-24 s^2 = 10^-2 kg/s^2
+Er komt niet een druk van 10 bar uit, omdat we een 2D situatie hebben, waarbij de druk gelijk is aan de kracht gedeeld door de lengte. I.p.v. een 3D situatie waarbij de druk gelijk is aan de kracht gedeeld door de oppervlakte.
+###
 ```
 
 
@@ -449,7 +534,10 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+###
+Zonder het toepassen van de middeling zijn de pieken heel steil/recht. De daling is recht naar beneden. Wanneer je middeling gebruikt, zie je dat de pieken veel minder recht naar beneden afnemen, maar juist een exponentiele vorm hebben. 
+Ook met de formule voor de middeling is de naam te verklaren. want door a^k * (1-a), zie je dat k in de exponent staat en daarom is het exponentieel. 
+###
 ```
 
 
@@ -479,7 +567,15 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-### YOUR CODE HERE ###
+### 
+m = 1
+p_theoretisch = (m*N*V_0**2)/(2*BOX_SIZE_0**2)
+print('Volgens de theorie is de waarde:', p_theoretisch)
+druk_simulatie_gem = np.mean(pressures)
+print('de gemiddelde druk in de simulatie is', druk_simulatie_gem)
+
+# de waarde voor de druk volgens de theoretische formule komt overeen met de gemiddelde druk in de simulatie
+###
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -493,7 +589,26 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 ```{solution} ex-druktemp9b
 Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+### 
+Voor 3D geldt:
+$$
+    P = \frac{\Delta p}{A\Delta t} = \frac{2mv_x}{l^2\Delta t}
+$$
+$\Delta t$ is nog steeds gelijk aan $2l/v_x$
+$$
+\left< P \right> = \sum_{i=1}^N \frac{2m_iv_{x,i}}{l^2\Delta t} = \sum_{i=1}^{N} \frac{2mv_{x,i}}{l^2 (2l/v_{x,i})} = \frac{m}{l^2} \sum_{i=1}^{N} v_{x,i}^2 = \frac{mN}{V} \left< v_x^2\right>
+$$
+$\left< v_x^2 \right> = \left< v_y^2 \right> = \left< v_z^2 \right>$, waardoor $\left< v_x^2 \right> = \frac{1}{3} \left< v^2 \right>$.
+$$
+\left< P \right> = \frac{mN}{V} \frac{\left< v^2\right>}{3}
+$$ 
+
+De ideale gaswet is: $$ pV = Nk_BT $$
+
+Hieruit volgt dat $Nk_BT = \frac{mN\left< v^2\right>}{3}$
+
+Dus de relatie tussen de constanten voor het macroscopische model en het microscopische model is: $$k_BT = \frac{m\left< v^2\right>}{3}$$
+###
 ```
 
 

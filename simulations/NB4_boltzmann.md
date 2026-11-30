@@ -165,7 +165,13 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
-    ### YOUR CODE HERE ###
+    ###
+    for i in range(N):
+        vx = 0
+        vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)        
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
+    ###
 ```
 
 
@@ -177,10 +183,51 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
 
-#def calculate_num_steps():
-#    return ...
+def calculate_num_steps():
+    tijd = (BOX_SIZE_0 / V_0)*2
+    aantal_tijdstappen = round((tijd / DT), 0)
+    return int(aantal_tijdstappen)
+print(calculate_num_steps())
 
-### YOUR CODE HERE ###
+aantal_tijdstappen = calculate_num_steps() 
+tijdstappen = np.linspace(0, (BOX_SIZE_0 / V_0)*2, aantal_tijdstappen ) 
+###
+particles = []
+create_uniform_particles(particles)
+kin_energie_x = []
+kin_energie_y = []
+e_kin_x_tijdstap_0 = []  # begin kinetische energie
+e_kin_y_tijdstap_0 = []
+for p in particles:
+    e_kin_x_tijdstap_0.append(0.5*p.m*(p.v[0]**2))
+    e_kin_y_tijdstap_0.append(0.5*p.m*(p.v[1]**2))
+kin_energie_x.append(np.mean(e_kin_x_tijdstap_0))
+kin_energie_y.append(np.mean(e_kin_y_tijdstap_0)) 
+
+for i in range(aantal_tijdstappen - 1):
+    take_time_step(particles)
+    e_kin_x_tijdstap = []
+    e_kin_y_tijdstap = []
+    for p in particles:
+        e_kin_x_tijdstap.append(0.5*p.m*(p.v[0]**2))
+        e_kin_y_tijdstap.append(0.5*p.m*(p.v[1]**2)) 
+    kin_energie_x.append(np.mean(e_kin_x_tijdstap))
+    kin_energie_y.append(np.mean(e_kin_y_tijdstap))
+
+plt.figure()
+plt.xlabel('$t$ ')
+plt.ylabel('$E_K$ ')
+
+
+
+
+
+print(len(kin_energie_x))
+plt.plot(tijdstappen, kin_energie_x, 'k.', ms=1, label = 'kinetische energie in x richting')
+plt.plot(tijdstappen, kin_energie_y, 'r.', ms=1, label = 'kinetische energie in y richting')
+plt.legend() 
+plt.show()
+###
 ```
 
 <!-- #region tags=[] -->
@@ -197,7 +244,7 @@ Om de snelheidsverdeling van de deeltjes te bepalen kan je gebruik maken van de 
 
 ```python
 particles = []
-
+num_steps = calculate_num_steps() 
 create_uniform_particles(particles)
 for i in range(num_steps):
     take_time_step(particles)
@@ -349,28 +396,55 @@ Maak een fit van het histogram dat je hierboven hebt gemaakt en haal hieruit de 
 
 ```python tags=["NB4_maxwell2d"]
 # Jouw antwoord
-
+from scipy.optimize import curve_fit
 particles = []
 num_bins = 20
 tot_counts = np.zeros(num_bins, dtype=float)
-
-plt.figure()
-plt.xlabel('Speed')
-plt.ylabel('Count')
 
 create_uniform_particles(particles)
 
 for i in range(5000):
     take_time_step(particles)
     if i % 250 == 0:
-        speeds = [np.linalg.norm(p.v) for p in particles]
+        speeds = [np.linalg.norm(p.v) for p in particles] 
         partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
 
+```
+
+```python tags=["NB4_maxwell2d"]
+plt.figure()
+plt.xlabel('Speed')
+plt.ylabel('Count')
+
+bins_centers = 0.5*(bins[:-1] + bins[1:]) # om het midden van de bins te krijgen
+
+# functie snelheidsverdeling
 def maxwell2d(v,a):
-### YOUR CODE HERE ###
+    ###
+    snelheidsverdeling = (2*a*v*np.exp(-a*v**2)) 
+    return snelheidsverdeling
+    ### 
+k_B = 1.380649e-23 # J/K
+# schatting van de waarde van a maken, om een p0 mee te geven
+T_schatting = 300 # K
+a_schatting = 1e-26 / (2*k_B*T_schatting)
+
+
+val, cov = curve_fit(maxwell2d, bins_centers, norm_counts, p0 = [a_schatting]) 
+fit_functie = maxwell2d(np.linspace(min(bins_centers), max(bins_centers), 1000), *val) # snelheidsverdeling gefit over het histogram
+
+
+T = (p.m * (10**-26))/ (2*(val[0]*10**(-6))* k_B)  # ik vermenigvuldig de gevonden waarde voor a met 10^-6, omdat de snelheid in nm/ps is en a_schatting is 10^-6 keer kleiner dan de gevonden waarde voor a
+print('de temperatuur is:', T, '(K)') 
+plt.stairs(norm_counts, bins, fill='True')
+plt.plot(np.linspace(min(bins_centers), max(bins_centers), 1000), fit_functie, 'r') # linspace zorgt voor 1000 punten tussen midden van eerste en laatste bin
+
+plt.show()
+    
+###
 ```
 
 ```{exercise}
