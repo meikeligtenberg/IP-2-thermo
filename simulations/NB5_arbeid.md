@@ -517,12 +517,21 @@ def left_right_collision(particle: ParticleClass):
     if particle.r[0] > box_length/2 - particle.R:
         # kopieer de correcte code voor de positie van het deeltje, de snelheid van het deeltje, en de stoot als gevolg van de botsing met de rechter wand uit opgave 'wandbotsing'
         # voeg nu ook de arbeid toe
-        ### YOUR CODE HERE ###
+        ### 
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += abs(-2*particle.v[0] + 2*v_piston) * particle.m
+        particle.v[0] = particle.v[0] + 2*v_piston - 2*particle.v[0] 
+        work += v_piston * impulse_outward
+        ###
     elif particle.r[0] - particle.R < -box_length / 2:
         # kopieer de correcte code voor de positie van het deeltje, de snelheid van het deeltje, en de stoot als gevolg van de botsing met de linker wand uit opgave 'wandbotsing'
         # voeg nu ook de arbeid toe
-        ### YOUR CODE HERE ###
-
+        ### 
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += abs(-2*v_piston - 2*particle.v[0]) * particle.m
+        particle.v[0] = particle.v[0] - 2*v_piston - 2*particle.v[0]
+        work += v_piston * impulse_outward
+        ###
 ```
 
 ## Reversibiliteit
@@ -545,11 +554,35 @@ v_piston = V_PISTON_0
 create_particles(particles)     # resetten deeltjes 
 
 # geef hier de code voor de grafiek tijdens de 1000 tijdsstapjes waarin het volume wordt verkleind.
-### YOUR CODE HERE ###
+### 
+klein_W = np.zeros(1000)
+for t in range(1000):
+    take_time_step(particles)
+    klein_W[t] = work*(10**-20)
+Time = np.arange(0,1000*DT,DT)*(10**-12)
+
+#plt.figure()
+#plt.plot(Time,klein_W,'.')
+#plt.xlabel('Time')
+#plt.ylabel('Work')
+#plt.show()
+###
 v_piston = -V_PISTON_0 # zuiger richting wordt omgedraaid
 # geef hier de code voor de grafiek tijdens de 1000 tijdsstapjes waarin het volume wordt vergroot tot de beginpositie.
 # Plot vervolgens de twee grafieken samen in een assenstelsel en geef ze een verschillende kleur.
-### YOUR CODE HERE ###
+### 
+groot_W = np.zeros(1000)
+for t in range(1000):
+    take_time_step(particles)
+    groot_W[t] = work*(10**-20)
+plt.figure()
+plt.plot(Time,klein_W,'-',label='verkleining volume')
+plt.plot(Time,groot_W,'-',label='vergroting volume')
+plt.xlabel('Time')
+plt.ylabel('Work')
+plt.legend()
+plt.show()
+###
 ```
 
 ```{exercise} Afhankelijk van snelheid
@@ -567,7 +600,29 @@ box_length = BOX_SIZE_0         # zetten zuiger terug
 v_piston = 5 * V_PISTON_0
 create_particles(particles)     # resetten deeltjes
 
-### YOUR CODE HERE ###
+### 
+# verkleining
+klein_W = np.zeros(400)
+for t in range(400):
+    take_time_step(particles)
+    klein_W[t] = work
+Time = np.arange(0,400*DT,DT)
+#richting zuigers omdraaien
+v_piston = -5 * V_PISTON_0 
+#vergrootting
+groot_W = np.zeros(400)
+for t in range(400):
+    take_time_step(particles)
+    groot_W[t] = work
+#plot
+plt.figure()
+plt.plot(Time,klein_W,'-',label='verkleining vulume')
+plt.plot(Time,groot_W,'-',label='vergroting volume')
+plt.xlabel('Time')
+plt.ylabel('Work')
+plt.legend()
+plt.show()
+###
 ```
 
 In deze laatste simulatie zie je (bij een correcte code) dat nog altijd netjes wordt voldaan aan de eerste hoofdwet. Ondanks dat, zie je dat het systeem niet terugkeert naar de begintoestand. In het boek wordt dit omschreven in het deel over 'quasi-equilibrium': Processen moeten voldoende traag plaatsvinden zodat er zich een evenwicht kan vormen binnen het gas. Als processen te snel plaatsvinden is er geen sprake van equilibrium en kun je de macroscopische thermodynamische formules niet langer gebruiken. 
