@@ -400,6 +400,7 @@ plt.plot(times, pressures, '-r')
 
 plt.show()
 
+print('Er zijn niet tijdens elke tijdstap botsingen tegen de wanden en tijdens tijdstappen zijn er juist veel botsingen tegen de wanden en daar hangt de berekende waarde voor de druk vanaf.') 
 ```
 
 <!-- #region tags=[] -->
@@ -536,7 +537,8 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```{solution} ex-druktemp-8
 ###
 Zonder het toepassen van de middeling zijn de pieken heel steil/recht. De daling is recht naar beneden. Wanneer je middeling gebruikt, zie je dat de pieken veel minder recht naar beneden afnemen, maar juist een exponentiele vorm hebben. 
-Ook met de formule voor de middeling is de naam te verklaren. want door a^k * (1-a), zie je dat k in de exponent staat en daarom is het exponentieel. 
+Ook met de formule voor de middeling is de naam te verklaren. De druk wordt steeds vermenigvuldigd met een factor $\alpha$, dat is exponentieel. Het is een gemiddelde, omdat de functie voor $P_i$ steeds een deel $\alpha$ van de druk op het te berekenen tijdstip en een deel $(1-\alpha)$ van het vorrige tijdstip neemt. De grootte van factor $\alpha$ bepaald hoe zwaar $P$ meetelt ten opzichte van $P_{i-1}$.
+
 ###
 ```
 
