@@ -457,7 +457,9 @@ _hint: dit is een experiment waarbij de wanden bewegen en de arbeid dus verander
 ```{solution} ex-arbeid-05
 Jouw antwoord hier...
 
-### YOUR CODE HERE ###
+### 
+Voor een ideaal gas geldt dat bij een isentropisch proces geldt dat $pv^k=constant$ waarin $k=\frac{c_p}{c_v}$. Voor lucht is $k$ ongeveer gelijk aan $1.4$ , dit is de factor.
+###
 
 ```
 
@@ -471,7 +473,9 @@ Wat is de eis voor een ideaal gas waar onze simulatie niet aan voldoet? Wat zou 
 ```{solution} ex-arbeid-07
 Jouw antwoord hier...
 
-### YOUR CODE HERE ###
+### 
+Het totale volume van de deeltjes is nier verwaarloosbaar bij het volume van de box. Dit kan verholpen worden door de straal van de deeltejes kleiner te maken.
+###
 ```
 
 ```python
@@ -555,31 +559,35 @@ create_particles(particles)     # resetten deeltjes
 
 # geef hier de code voor de grafiek tijdens de 1000 tijdsstapjes waarin het volume wordt verkleind.
 ### 
+temperatures_klein = np.zeros(1000, dtype=float)
 klein_W = np.zeros(1000)
 for t in range(1000):
     take_time_step(particles)
-    klein_W[t] = work*(10**-20)
-Time = np.arange(0,1000*DT,DT)*(10**-12)
+    klein_W[t] = work*(10**-20) #om w in J te berekenen
+    temperatures_klein[t] = temperature(particles)
 
-#plt.figure()
-#plt.plot(Time,klein_W,'.')
-#plt.xlabel('Time')
-#plt.ylabel('Work')
-#plt.show()
+plt.figure()
+plt.plot(temperatures_klein,klein_W,'.')
+plt.xlabel('Temperature')
+plt.ylabel('Work')
+plt.show()
 ###
 v_piston = -V_PISTON_0 # zuiger richting wordt omgedraaid
 # geef hier de code voor de grafiek tijdens de 1000 tijdsstapjes waarin het volume wordt vergroot tot de beginpositie.
 # Plot vervolgens de twee grafieken samen in een assenstelsel en geef ze een verschillende kleur.
 ### 
+temperatures_groot = np.zeros(1000, dtype=float)
 groot_W = np.zeros(1000)
 for t in range(1000):
     take_time_step(particles)
     groot_W[t] = work*(10**-20)
+    temperatures_groot[t] = temperature(particles)
+    
 plt.figure()
-plt.plot(Time,klein_W,'-',label='verkleining volume')
-plt.plot(Time,groot_W,'-',label='vergroting volume')
-plt.xlabel('Time')
-plt.ylabel('Work')
+plt.plot(temperatures_klein,klein_W,'-',label='verkleining volume')
+plt.plot(temperatures_groot,groot_W,'-',label='vergroting volume')
+plt.xlabel('Temperature (K)')
+plt.ylabel('Work (J)')
 plt.legend()
 plt.show()
 ###
@@ -602,24 +610,28 @@ create_particles(particles)     # resetten deeltjes
 
 ### 
 # verkleining
+temperatures_klein = np.zeros(400, dtype=float)
 klein_W = np.zeros(400)
 for t in range(400):
     take_time_step(particles)
-    klein_W[t] = work
-Time = np.arange(0,400*DT,DT)
+    klein_W[t] = work*(10**-20)
+    temperatures_klein[t] = temperature(particles)
+
 #richting zuigers omdraaien
 v_piston = -5 * V_PISTON_0 
 #vergrootting
+temperatures_groot = np.zeros(400, dtype=float)
 groot_W = np.zeros(400)
 for t in range(400):
     take_time_step(particles)
-    groot_W[t] = work
+    groot_W[t] = work*(10**-20)
+    temperatures_groot[t] = temperature(particles)
 #plot
 plt.figure()
-plt.plot(Time,klein_W,'-',label='verkleining vulume')
-plt.plot(Time,groot_W,'-',label='vergroting volume')
-plt.xlabel('Time')
-plt.ylabel('Work')
+plt.plot(temperatures_klein,klein_W,'-',label='verkleining vulume')
+plt.plot(temperatures_groot,groot_W,'-',label='vergroting volume')
+plt.xlabel('Temperature (K)')
+plt.ylabel('Work (J)')
 plt.legend()
 plt.show()
 ###
